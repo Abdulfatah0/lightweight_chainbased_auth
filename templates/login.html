@@ -1,0 +1,24 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<section class="login-wrap">
+    <div class="login-panel">
+        <div class="brand-block centered">
+            <div class="brand-mark">CA</div>
+            <div>
+                <strong>IoT ChainAuth</strong>
+                <span>Gateway validator console</span>
+            </div>
+        </div>
+        <h1>Administrator Login</h1>
+        <p class="muted">Password authentication is required before the local 2FA challenge.</p>
+        <form method="post" class="form">
+            <label>Username</label>
+            <input name="username" value="admin" autocomplete="username" required>
+            <label>Password</label>
+            <input name="password" type="password" placeholder="admin123" autocomplete="current-password" required>
+            {% if error %}<div class="result danger">{{ error }}</div>{% endif %}
+            <button class="btn primary" type="submit">Continue to 2FA</button>
+        </form>
+    </div>
+</section>
+{% endblock %}

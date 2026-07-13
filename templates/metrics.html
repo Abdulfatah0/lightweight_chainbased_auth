@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="header-row"><div><p class="eyebrow">Performance Monitor</p><h1>Metrics</h1></div></section>
+<section class="stats-grid compact">
+    <div class="stat green"><span>Success Rate</span><strong>{{ success_rate }}%</strong></div>
+    <div class="stat orange"><span>Failure Rate</span><strong>{{ failure_rate }}%</strong></div>
+    <div class="stat blue"><span>Average Latency</span><strong>{{ stats.avg_latency }} ms</strong></div>
+    <div class="stat purple"><span>Impersonation Alerts</span><strong>{{ stats.alerts }}</strong></div>
+</section>
+<div class="panel">
+    <table>
+        <thead><tr><th>Test Case</th><th>Latency</th><th>CPU</th><th>Memory</th><th>Result</th><th>Time</th></tr></thead>
+        <tbody>
+        {% for row in metrics %}
+            <tr><td>{{ row.test_case }}</td><td>{{ row.latency_ms }} ms</td><td>{{ row.cpu_usage if row.cpu_usage is not none else 'N/A' }}%</td><td>{{ row.memory_usage if row.memory_usage is not none else 'N/A' }}%</td><td><span class="badge {{ 'success' if row.result == 'granted' else 'danger' }}">{{ row.result }}</span></td><td>{{ row.created_at }}</td></tr>
+        {% else %}
+            <tr><td colspan="6" class="muted">No metrics yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+

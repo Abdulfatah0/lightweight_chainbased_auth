@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="header-row"><div><p class="eyebrow">Security Monitoring</p><h1>Alerts</h1></div></section>
+<div class="panel">
+    <table>
+        <thead><tr><th>Device</th><th>Type</th><th>Severity</th><th>Description</th><th>Time</th></tr></thead>
+        <tbody>
+        {% for alert in alerts %}
+            <tr><td>{{ alert.device_id or '-' }}</td><td>{{ alert.alert_type }}</td><td><span class="badge danger">{{ alert.severity }}</span></td><td>{{ alert.description }}</td><td>{{ alert.created_at }}</td></tr>
+        {% else %}
+            <tr><td colspan="5" class="muted">No alerts yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+

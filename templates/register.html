@@ -1,0 +1,22 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<header class="top-header"><div class="page-title"><div class="title-icon">RG</div><div><h1>Register Device</h1><p>Add a trusted IoT node to the gateway validator</p></div></div></header>
+<div class="panel form-panel">
+    <form method="post" class="form grid-form">
+        <div><label>Device Name</label><input name="device_name" placeholder="Environmental Sensor" required></div>
+        <div><label>Device Role</label><select name="device_role"><option value="sensor">sensor</option><option value="actuator">actuator</option><option value="camera-node">camera-node</option><option value="smart-lock">smart-lock</option><option value="gateway-client">gateway-client</option></select></div>
+        <div><label>Service Zone</label><input name="service_zone" value="local-lab" placeholder="local-lab"></div>
+        <div class="form-action"><button class="btn primary" type="submit">Register Device</button></div>
+    </form>
+    {% if created %}
+    <div class="result success">
+        <h2>Credentials Generated</h2>
+        <p><strong>Device ID:</strong> <code>{{ created.device_id }}</code></p>
+        <p><strong>Role:</strong> <code>{{ created.device_role }}</code></p>
+        <p><strong>Secret Key:</strong> <code class="masked" data-secret="{{ created.secret_key }}">********************************</code> <button class="link-button" data-toggle-secret type="button">reveal</button></p>
+        <p><strong>Initial Previous Hash:</strong> <code>{{ created.last_hash }}</code></p>
+        <button class="btn copy" data-copy="{{ created.device_id }} {{ created.secret_key }} {{ created.last_hash }}">Copy Credentials</button>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<header class="top-header"><div class="page-title"><div class="title-icon">DV</div><div><h1>Devices</h1><p>Registered IoT identities and hash-chain state</p></div></div></header>
+<div class="panel">
+    <table>
+        <thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Zone</th><th>Secret Key</th><th>Status</th><th>Last Hash</th><th>Registered</th></tr></thead>
+        <tbody>
+        {% for device in devices %}
+        <tr>
+            <td>{{ device.device_id }}</td><td>{{ device.device_name }}</td><td>{{ device.device_role }}</td><td>{{ device.service_zone }}</td>
+            <td><code class="masked" data-secret="{{ device.secret_key }}">********************************</code> <button class="link-button" data-toggle-secret type="button">reveal</button></td>
+            <td><span class="pill success">{{ device.status }}</span></td><td><code>{{ device.last_hash[:28] }}...</code></td><td>{{ device.registered_at }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="empty-state">No devices registered.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

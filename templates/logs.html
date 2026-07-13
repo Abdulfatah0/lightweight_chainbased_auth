@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="header-row"><div><p class="eyebrow">System Activity</p><h1>Logs</h1></div></section>
+<div class="panel">
+    <h2>Authentication Requests</h2>
+    <table>
+        <thead><tr><th>Device</th><th>Status</th><th>Reason</th><th>Latency</th><th>Previous Hash</th><th>Time</th></tr></thead>
+        <tbody>
+        {% for req in requests %}
+            <tr><td>{{ req.device_id }}</td><td><span class="badge {{ 'success' if req.request_status == 'granted' else 'danger' }}">{{ req.request_status }}</span></td><td>{{ req.reason }}</td><td>{{ req.latency_ms }} ms</td><td><code>{{ req.previous_hash }}</code></td><td>{{ req.created_at }}</td></tr>
+        {% else %}
+            <tr><td colspan="6" class="muted">No authentication requests yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<div class="panel">
+    <h2>System Logs</h2>
+    <table>
+        <thead><tr><th>Event</th><th>Device</th><th>Description</th><th>Time</th></tr></thead>
+        <tbody>
+        {% for log in logs %}
+            <tr><td>{{ log.event_type }}</td><td>{{ log.device_id or '-' }}</td><td>{{ log.description }}</td><td>{{ log.created_at }}</td></tr>
+        {% else %}
+            <tr><td colspan="4" class="muted">No logs yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+

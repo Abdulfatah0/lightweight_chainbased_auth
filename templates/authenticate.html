@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="header-row">
+    <div>
+        <p class="eyebrow">Hash-Chain Request</p>
+        <h1>Authenticate Device</h1>
+    </div>
+</section>
+<div class="panel">
+    <form method="post" class="form grid-form">
+        <div>
+            <label>Device ID</label>
+            <input name="device_id" list="device_ids" required>
+            <datalist id="device_ids">
+            {% for device in devices %}
+                <option value="{{ device.device_id }}">{{ device.device_name }}</option>
+            {% endfor %}
+            </datalist>
+        </div>
+        <div>
+            <label>Secret Key</label>
+            <input name="secret_key" required>
+        </div>
+        <div>
+            <label>Timestamp</label>
+            <input name="timestamp" value="{{ now }}" required>
+        </div>
+        <div>
+            <label>Previous Hash</label>
+            <input name="previous_hash" placeholder="Use the device last_hash" required>
+        </div>
+        <div class="full">
+            <label>Submitted Hash</label>
+            <input name="submitted_hash" placeholder="Leave blank to generate automatically">
+        </div>
+        <div class="full inline-check">
+            <input type="checkbox" name="generate_hash" id="generate_hash" checked>
+            <label for="generate_hash">Generate authentication hash before sending</label>
+        </div>
+        <button class="btn primary" type="submit">Submit Authentication</button>
+    </form>
+    {% if result %}
+    <div class="result {{ 'success' if result.access == 'granted' else 'danger' }}">
+        <h2>{{ 'Access Granted' if result.access == 'granted' else 'Access Denied' }}</h2>
+        <p><strong>Reason:</strong> {{ result.reason }}</p>
+        <p><strong>Latency:</strong> {{ result.latency_ms }} ms</p>
+        {% if result.current_hash %}<p><strong>New Current Hash:</strong> <code>{{ result.current_hash }}</code></p>{% endif %}
+        {% if generated %}<p><strong>Submitted Hash:</strong> <code>{{ generated.submitted_hash }}</code></p>{% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+

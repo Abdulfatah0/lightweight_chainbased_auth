@@ -1,0 +1,9 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<header class="top-header"><div class="page-title"><div class="title-icon">ST</div><div><h1>Settings</h1><p>Gateway protection and demo configuration</p></div></div></header>
+<section class="settings-grid">
+    <article class="panel"><h2>Admin Protection</h2><p>Password login and local 2FA are enabled for the administrator console.</p><code>admin / admin123</code></article>
+    <article class="panel"><h2>Local API Key</h2><p>Sensitive service endpoints require the <code>X-Gateway-Key</code> header.</p><code>local-gateway-api-key</code></article>
+    <article class="panel"><h2>Offline Mode</h2><p>No cloud, public blockchain, email, SMS, mining, or external API is used. All validation is local.</p></article>
+</section>
+{% endblock %}

@@ -1,0 +1,120 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<header class="top-header">
+    <div class="page-title">
+        <div class="title-icon">DB</div>
+        <div>
+            <h1>Dashboard</h1>
+            <p>Overview of authentication system</p>
+        </div>
+    </div>
+    <div class="header-actions">
+        <span class="online-dot"></span><span>System Online</span>
+        <span class="clock" data-clock>{{ now }}</span>
+        <div class="admin-chip">
+            <div class="avatar">A</div>
+            <div><strong>Administrator</strong><small>{{ current_admin.role }}</small></div>
+        </div>
+        <form method="post" action="{{ url_for('logout') }}"><button class="icon-btn" type="submit">Logout</button></form>
+    </div>
+</header>
+
+<section class="kpi-grid">
+    <article class="kpi kpi-blue">
+        <div class="kpi-icon">DEV</div>
+        <div><span>Registered Devices</span><strong>{{ stats.devices }}</strong><small>active nodes in gateway</small></div>
+    </article>
+    <article class="kpi kpi-green">
+        <div class="kpi-icon">OK</div>
+        <div><span>Successful Authentications</span><strong>{{ stats.success }}</strong><small>{{ success_rate }}% success rate</small></div>
+    </article>
+    <article class="kpi kpi-red">
+        <div class="kpi-icon">DENY</div>
+        <div><span>Failed Authentications</span><strong>{{ stats.failed }}</strong><small>blocked or invalid packets</small></div>
+    </article>
+    <article class="kpi kpi-orange">
+        <div class="kpi-icon">WARN</div>
+        <div><span>Impersonation Attempts</span><strong>{{ stats.impersonation }}</strong><small>security incidents</small></div>
+    </article>
+    <article class="kpi kpi-purple">
+        <div class="kpi-icon">HASH</div>
+        <div><span>Ledger Records</span><strong>{{ stats.ledger }}</strong><small>Total hashes stored</small></div>
+    </article>
+</section>
+
+<section class="dashboard-grid">
+    <article class="panel chart-panel">
+        <div class="panel-head"><h2>Authentication Overview</h2><select><option>Last 7 Days</option></select></div>
+        <canvas id="authChart" data-labels='{{ chart.labels|tojson }}' data-success='{{ chart.success|tojson }}' data-failed='{{ chart.failed|tojson }}'></canvas>
+    </article>
+
+    <article class="panel alerts-panel">
+        <div class="panel-head"><h2>Recent Alerts</h2><a href="{{ url_for('alerts') }}">View All</a></div>
+        <div class="alert-list">
+            {% for alert in recent_alerts %}
+            <div class="alert-row">
+                <div class="alert-symbol">!</div>
+                <div><strong>{{ alert.alert_type }}</strong><span>{{ alert.description }}</span></div>
+                <time>{{ alert.created_at[11:19] if alert.created_at }}</time>
+                <b class="severity severity-{{ alert.severity|lower }}">{{ alert.severity }}</b>
+            </div>
+            {% else %}
+            <div class="empty-state">No alerts detected.</div>
+            {% endfor %}
+        </div>
+    </article>
+
+    <article class="panel devices-panel">
+        <div class="panel-head"><h2>Top Active Devices</h2><a href="{{ url_for('devices') }}">View All</a></div>
+        <table>
+            <thead><tr><th>Device ID</th><th>Device Name</th><th>Successful Auth</th><th>Last Seen</th><th></th></tr></thead>
+            <tbody>
+            {% for device in active_devices %}
+            <tr><td>{{ device.device_id }}</td><td>{{ device.device_name }}</td><td>{{ device.successful_auth }}</td><td>{{ device.last_seen[11:19] if device.last_seen else 'Never' }}</td><td><span class="online-dot tiny"></span></td></tr>
+            {% else %}
+            <tr><td colspan="5" class="empty-state">No device activity yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </article>
+
+    <article class="panel status-panel">
+        <h2>Authentication Status</h2>
+        <div class="donut-wrap">
+            <canvas id="statusDonut" data-success="{{ stats.success }}" data-failed="{{ stats.failed }}"></canvas>
+            <div class="donut-legend">
+                <span><i class="legend-green"></i>Successful <b>{{ stats.success }}</b></span>
+                <span><i class="legend-red"></i>Failed <b>{{ stats.failed }}</b></span>
+            </div>
+        </div>
+    </article>
+
+    <article class="panel resources-panel">
+        <h2>System Resources</h2>
+        <div class="resource-row"><span>CPU Usage</span><b>{{ stats.cpu_usage if stats.cpu_usage is not none else 0 }}%</b><div class="bar"><i style="width: {{ stats.cpu_usage if stats.cpu_usage is not none else 0 }}%"></i></div></div>
+        <div class="resource-row"><span>Memory Usage</span><b>{{ stats.memory_usage if stats.memory_usage is not none else 0 }}%</b><div class="bar purple"><i style="width: {{ stats.memory_usage if stats.memory_usage is not none else 0 }}%"></i></div></div>
+        <div class="resource-row"><span>Disk Usage</span><b>{{ stats.disk_usage if stats.disk_usage is not none else 0 }}%</b><div class="bar orange"><i style="width: {{ stats.disk_usage if stats.disk_usage is not none else 0 }}%"></i></div></div>
+    </article>
+</section>
+
+<section class="panel logs-wide">
+    <div class="panel-head"><h2>Latest Authentication Logs</h2><a href="{{ url_for('logs') }}">View All</a></div>
+    <table>
+        <thead><tr><th>Time</th><th>Device ID</th><th>Action</th><th>Status</th><th>Latency</th><th>Hash (SHA-256)</th></tr></thead>
+        <tbody>
+        {% for req in latest_requests %}
+        <tr>
+            <td>{{ req.created_at }}</td>
+            <td>{{ req.device_id }}</td>
+            <td>{{ 'Authentication Successful' if req.request_status == 'granted' else req.reason }}</td>
+            <td><span class="pill {{ 'success' if req.request_status == 'granted' else 'failed' }}">{{ req.request_status }}</span></td>
+            <td>{{ req.latency_ms }} ms</td>
+            <td><code>{{ req.submitted_hash[:34] }}...</code></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="empty-state">No authentication logs yet.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endblock %}

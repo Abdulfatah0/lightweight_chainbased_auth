@@ -1,0 +1,43 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>IoT ChainAuth Gateway</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    {% if current_admin %}
+    <aside class="sidebar">
+        <div class="brand-block">
+            <div class="brand-mark">CA</div>
+            <div>
+                <strong>IoT ChainAuth</strong>
+                <span>Lightweight Chain-Based Authentication Protocol</span>
+            </div>
+        </div>
+        <nav class="side-nav">
+            <a href="{{ url_for('dashboard') }}" class="active"><span class="nav-icon">01</span>Dashboard</a>
+            <a href="{{ url_for('devices') }}"><span class="nav-icon">02</span>Devices</a>
+            <a href="{{ url_for('authenticate') }}"><span class="nav-icon">03</span>Authentication Requests</a>
+            <a href="{{ url_for('logs') }}"><span class="nav-icon">04</span>Logs</a>
+            <a href="{{ url_for('alerts') }}"><span class="nav-icon">05</span>Alerts</a>
+            <a href="{{ url_for('metrics') }}"><span class="nav-icon">06</span>Ledger / Hash Chain</a>
+            <a href="{{ url_for('register') }}"><span class="nav-icon">07</span>Register Device</a>
+            <a href="{{ url_for('settings') }}"><span class="nav-icon">08</span>Settings</a>
+        </nav>
+        <div class="security-card">
+            <div class="mini-title">System Security Status</div>
+            <strong class="secure-text">SECURE</strong>
+            <span>No critical threats detected</span>
+            <div class="split-line"><span>Role</span><b>{{ current_admin.role }}</b></div>
+            <div class="split-line"><span>Version</span><b>2.0.0</b></div>
+        </div>
+    </aside>
+    {% endif %}
+    <main class="app-shell {{ '' if current_admin else 'public-shell' }}">
+        {% block content %}{% endblock %}
+    </main>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
